@@ -1,0 +1,35 @@
+name: Compilar APK
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.24.5
+          cache: true
+      - name: Preparar proyecto Android
+        run: bash tool/preparar_android.sh
+      - name: Dependencias
+        run: flutter pub get
+      - name: Ícono de la app
+        run: dart run flutter_launcher_icons
+      - name: Compilar APK
+        run: flutter build apk --release
+      - name: Renombrar APK
+        run: cp build/app/outputs/flutter-apk/app-release.apk "diesel-eebol-${{ github.run_number }}.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: diesel-eebol-apk
+          path: diesel-eebol-*.apk
